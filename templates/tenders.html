@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Tenders{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0"><i class="bi bi-file-earmark-text me-2"></i>All Tenders</h4>
+    <div class="d-flex gap-2">
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('import_csv') }}" class="btn btn-outline-success">
+            <i class="bi bi-file-earmark-arrow-up me-1"></i>Import CSV
+        </a>
+        {% endif %}
+        <a href="{{ url_for('export_csv', search=search, department=dept, category=cat, status=status, location=location, date_from=date_from, date_to=date_to) }}" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-arrow-down me-1"></i>Export CSV
+        </a>
+        <a href="{{ url_for('add_tender') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add Tender
+        </a>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="card shadow-sm mb-3">
+    <div class="card-body py-2">
+        <form method="GET" action="{{ url_for('tenders') }}" class="d-flex gap-2">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" class="form-control" name="search"
+                       value="{{ search }}" placeholder="Search tenders by title, ref no, department, keywords...">
+            </div>
+            <button type="submit" class="btn btn-primary px-3">Search</button>
+            <a href="{{ url_for('tenders') }}" class="btn btn-outline-secondary px-3">Reset</a>
+            <button type="button" class="btn btn-outline-dark px-3" data-bs-toggle="collapse" data-bs-target="#filterPanel">
+                <i class="bi bi-funnel me-1"></i>Filters
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Advanced Filter Panel -->
+<div class="collapse mb-3 {{ 'show' if dept or cat or status or location or date_from or date_to }}" id="filterPanel">
+    <div class="card shadow-sm">
+        <div class="card-header fw-bold"><i class="bi bi-funnel me-1"></i>Advanced Filters</div>
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('tenders') }}">
+                <input type="hidden" name="search" value="{{ search }}">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Department</label>
+                        <select class="form-select" name="department">
+                            <option value="">All Departments</option>
+                            {% for d in departments %}
+                            <option value="{{ d }}" {{ 'selected' if d == dept }}>{{ d }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" name="category">
+                            <option value="">All Categories</option>
+                            {% for c in categories %}
+                            <option value="{{ c }}" {{ 'selected' if c == cat }}>{{ c }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" name="status">
+                            <option value="">All Statuses</option>
+                            <option value="New" {{ 'selected' if status == 'New' }}>New</option>
+                            <option value="Under Review" {{ 'selected' if status == 'Under Review' }}>Under Review</option>
+                            <option value="Shortlisted" {{ 'selected' if status == 'Shortlisted' }}>Shortlisted</option>
+                            <option value="Applied" {{ 'selected' if status == 'Applied' }}>Applied</option>
+                            <option value="Rejected" {{ 'selected' if status == 'Rejected' }}>Rejected</option>
+                            <option value="Closed" {{ 'selected' if status == 'Closed' }}>Closed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Closing From</label>
+                        <input type="date" class="form-control" name="date_from" value="{{ date_from }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Closing To</label>
+                        <input type="date" class="form-control" name="date_to" value="{{ date_to }}">
+                    </div>
+                </div>
+                <div class="mt-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check-lg me-1"></i>Apply Filters</button>
+                    <a href="{{ url_for('tenders') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-x-lg me-1"></i>Reset All</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Active Filters Display -->
+{% if search or dept or cat or status or location or date_from or date_to %}
+<div class="mb-3">
+    <small class="text-muted">Active filters:</small>
+    {% if search %}<span class="badge bg-primary me-1">Search: {{ search }} <a href="{{ url_for('tenders', department=dept, category=cat, status=status, date_from=date_from, date_to=date_to) }}" class="text-white text-decoration-none ms-1">&times;</a></span>{% endif %}
+    {% if dept %}<span class="badge bg-info me-1">Dept: {{ dept }} <a href="{{ url_for('tenders', search=search, category=cat, status=status, date_from=date_from, date_to=date_to) }}" class="text-white text-decoration-none ms-1">&times;</a></span>{% endif %}
+    {% if cat %}<span class="badge bg-success me-1">Cat: {{ cat }} <a href="{{ url_for('tenders', search=search, department=dept, status=status, date_from=date_from, date_to=date_to) }}" class="text-white text-decoration-none ms-1">&times;</a></span>{% endif %}
+    {% if status %}<span class="badge bg-warning text-dark me-1">Status: {{ status }} <a href="{{ url_for('tenders', search=search, department=dept, category=cat, date_from=date_from, date_to=date_to) }}" class="text-decoration-none ms-1">&times;</a></span>{% endif %}
+    {% if date_from or date_to %}<span class="badge bg-dark me-1">Date: {{ date_from or '...' }} to {{ date_to or '...' }} <a href="{{ url_for('tenders', search=search, department=dept, category=cat, status=status) }}" class="text-white text-decoration-none ms-1">&times;</a></span>{% endif %}
+    <span class="text-muted ms-2">({{ tenders.total }} result{{ 's' if tenders.total != 1 }})</span>
+</div>
+{% endif %}
+
+<!-- Tenders Table -->
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        {% if tenders.items %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Ref No.</th>
+                        <th>Title</th>
+                        <th>Department</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Closing Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in tenders.items %}
+                    <tr>
+                        <td><code>{{ t.reference_number }}</code></td>
+                        <td><a href="{{ url_for('tender_detail', tender_id=t.id) }}" class="text-decoration-none fw-semibold">{{ t.title[:50] }}{% if t.title|length > 50 %}...{% endif %}</a></td>
+                        <td>{{ t.department }}</td>
+                        <td>{{ t.category }}</td>
+                        <td>{{ t.location or '-' }}</td>
+                        <td>{{ t.closing_date.strftime('%d-%b-%Y') if t.closing_date else '-' }}</td>
+                        <td>
+                            {% if t.status == 'New' %}<span class="badge bg-primary">{{ t.status }}</span>
+                            {% elif t.status == 'Under Review' %}<span class="badge bg-warning text-dark">{{ t.status }}</span>
+                            {% elif t.status == 'Shortlisted' %}<span class="badge bg-info">{{ t.status }}</span>
+                            {% elif t.status == 'Applied' %}<span class="badge bg-success">{{ t.status }}</span>
+                            {% elif t.status == 'Closed' %}<span class="badge bg-danger">{{ t.status }}</span>
+                            {% elif t.status == 'Rejected' %}<span class="badge bg-secondary">{{ t.status }}</span>
+                            {% else %}<span class="badge bg-dark">{{ t.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('tender_detail', tender_id=t.id) }}" class="btn btn-sm btn-outline-primary" title="View"><i class="bi bi-eye"></i></a>
+                            <a href="{{ url_for('edit_tender', tender_id=t.id) }}" class="btn btn-sm btn-outline-warning" title="Edit"><i class="bi bi-pencil"></i></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if tenders.pages > 1 %}
+        <nav class="p-3">
+            <ul class="pagination justify-content-center mb-0">
+                {% if tenders.has_prev %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('tenders', page=tenders.prev_num, search=search, department=dept, category=cat, status=status, date_from=date_from, date_to=date_to) }}">Previous</a></li>
+                {% endif %}
+                {% for p in tenders.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                    {% if p %}
+                    <li class="page-item {{ 'active' if p == tenders.page }}"><a class="page-link" href="{{ url_for('tenders', page=p, search=search, department=dept, category=cat, status=status, date_from=date_from, date_to=date_to) }}">{{ p }}</a></li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                {% if tenders.has_next %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('tenders', page=tenders.next_num, search=search, department=dept, category=cat, status=status, date_from=date_from, date_to=date_to) }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-2">No tenders match your search or filters.</p>
+            <a href="{{ url_for('tenders') }}" class="btn btn-outline-primary btn-sm">Clear All Filters</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

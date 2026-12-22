@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Import Tenders CSV{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-bold py-3">
+                <i class="bi bi-file-earmark-arrow-up text-primary me-2"></i>Import Tenders via CSV
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted">
+                    Bulk-onboard multiple tender listings in seconds. Upload a plain-text CSV file complying with our required column structure.
+                </p>
+                
+                <!-- Compliance Alert info -->
+                <div class="alert alert-info py-2">
+                    <small>
+                        <strong>Required Columns:</strong> <code>reference_number</code>, <code>title</code>, <code>department</code>, <code>category</code>. <br>
+                        <strong>Optional Columns:</strong> <code>description</code>, <code>organization</code>, <code>location</code>, <code>tender_value</code>, <code>publishing_date</code>, <code>closing_date</code>, <code>status</code>, <code>source</code>, <code>document_url</code>, <code>keywords</code>.
+                    </small>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" class="mt-4">
+                    <div class="mb-3">
+                        <label for="csvFile" class="form-label fw-semibold">Select CSV File</label>
+                        <input type="file" class="form-control" id="csvFile" name="csv_file" accept=".csv" required>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-cloud-upload me-1"></i> Upload & Import
+                        </button>
+                        <a href="{{ url_for('tenders') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

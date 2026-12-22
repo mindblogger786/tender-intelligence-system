@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h4>
+    <span class="text-muted">Welcome, {{ current_user.username }}</span>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">Total Tenders</h6>
+                        <h2 class="fw-bold mb-0">{{ total }}</h2>
+                    </div>
+                    <i class="bi bi-file-earmark-text" style="font-size:2.5rem;opacity:0.4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">Active Tenders</h6>
+                        <h2 class="fw-bold mb-0">{{ active }}</h2>
+                    </div>
+                    <i class="bi bi-check-circle" style="font-size:2.5rem;opacity:0.4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">Closed Tenders</h6>
+                        <h2 class="fw-bold mb-0">{{ closed }}</h2>
+                    </div>
+                    <i class="bi bi-x-circle" style="font-size:2.5rem;opacity:0.4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">Bookmarked</h6>
+                        <h2 class="fw-bold mb-0">{{ bookmarked }}</h2>
+                    </div>
+                    <i class="bi bi-bookmark-star" style="font-size:2.5rem;opacity:0.4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">Tenders by Status</div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <canvas id="statusChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">Tenders by Department</div>
+            <div class="card-body">
+                <canvas id="deptChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">Tenders by Category</div>
+            <div class="card-body">
+                <canvas id="catChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tables Row -->
+<div class="row g-3">
+    <!-- Upcoming Deadlines -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold"><i class="bi bi-calendar-event me-1 text-danger"></i>Upcoming Deadlines</div>
+            <div class="card-body p-0">
+                {% if upcoming %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Title</th><th>Closing Date</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for t in upcoming %}
+                            <tr>
+                                <td><a href="{{ url_for('tender_detail', tender_id=t.id) }}" class="text-decoration-none">{{ t.title[:35] }}{% if t.title|length > 35 %}...{% endif %}</a></td>
+                                <td><span class="text-danger fw-semibold">{{ t.closing_date.strftime('%d-%b-%Y') }}</span></td>
+                                <td><span class="badge bg-{{ 'primary' if t.status=='New' else 'warning text-dark' if t.status=='Under Review' else 'info' if t.status=='Shortlisted' else 'success' }}">{{ t.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted"><i class="bi bi-calendar-check me-1"></i>No upcoming deadlines</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Tenders -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold"><i class="bi bi-clock-history me-1 text-primary"></i>Recent Tenders</div>
+            <div class="card-body p-0">
+                {% if recent %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Title</th><th>Department</th><th>Added</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for t in recent %}
+                            <tr>
+                                <td><a href="{{ url_for('tender_detail', tender_id=t.id) }}" class="text-decoration-none">{{ t.title[:35] }}{% if t.title|length > 35 %}...{% endif %}</a></td>
+                                <td>{{ t.department }}</td>
+                                <td><small class="text-muted">{{ t.created_at.strftime('%d-%b') }}</small></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted"><i class="bi bi-inbox me-1"></i>No tenders yet</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const statusLabels = {{ status_labels | tojson }};
+const statusData = {{ status_data | tojson }};
+const deptLabels = {{ dept_labels | tojson }};
+const deptData = {{ dept_data | tojson }};
+const catLabels = {{ cat_labels | tojson }};
+const catData = {{ cat_data | tojson }};
+
+const statusColors = {
+    'New': '#0d6efd', 'Under Review': '#ffc107', 'Shortlisted': '#0dcaf0',
+    'Applied': '#198754', 'Closed': '#dc3545', 'Rejected': '#6c757d'
+};
+
+// Status Doughnut
+new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+        labels: statusLabels.length ? statusLabels : ['No Data'],
+        datasets: [{
+            data: statusData.length ? statusData : [1],
+            backgroundColor: statusLabels.length ? statusLabels.map(s => statusColors[s] || '#adb5bd') : ['#e9ecef']
+        }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } }
+});
+
+// Department Bar
+new Chart(document.getElementById('deptChart'), {
+    type: 'bar',
+    data: {
+        labels: deptLabels.length ? deptLabels : ['No Data'],
+        datasets: [{
+            label: 'Tenders',
+            data: deptData.length ? deptData : [0],
+            backgroundColor: '#0d6efd',
+            borderRadius: 4
+        }]
+    },
+    options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+});
+
+// Category Bar
+new Chart(document.getElementById('catChart'), {
+    type: 'bar',
+    data: {
+        labels: catLabels.length ? catLabels : ['No Data'],
+        datasets: [{
+            label: 'Tenders',
+            data: catData.length ? catData : [0],
+            backgroundColor: '#198754',
+            borderRadius: 4
+        }]
+    },
+    options: { responsive: true, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+});
+</script>
+{% endblock %}

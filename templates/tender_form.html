@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Tender{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header fw-bold">
+                <i class="bi bi-{{ 'plus-lg' if action == 'Add' else 'pencil' }} me-1"></i>{{ action }} Tender
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Reference Number <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="reference_number"
+                                   value="{{ tender.reference_number if tender else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" name="status">
+                                {% set st = tender.status if tender else 'New' %}
+                                <option value="New" {{ 'selected' if st == 'New' }}>New</option>
+                                <option value="Under Review" {{ 'selected' if st == 'Under Review' }}>Under Review</option>
+                                <option value="Shortlisted" {{ 'selected' if st == 'Shortlisted' }}>Shortlisted</option>
+                                <option value="Applied" {{ 'selected' if st == 'Applied' }}>Applied</option>
+                                <option value="Rejected" {{ 'selected' if st == 'Rejected' }}>Rejected</option>
+                                <option value="Closed" {{ 'selected' if st == 'Closed' }}>Closed</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Tender Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="title"
+                                   value="{{ tender.title if tender else '' }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" name="description" rows="3">{{ tender.description if tender else '' }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Department <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="department"
+                                   value="{{ tender.department if tender else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Category <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="category"
+                                   value="{{ tender.category if tender else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Organization</label>
+                            <input type="text" class="form-control" name="organization"
+                                   value="{{ tender.organization if tender else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-control" name="location"
+                                   value="{{ tender.location if tender else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Tender Value (₹)</label>
+                            <input type="number" step="0.01" class="form-control" name="tender_value"
+                                   value="{{ tender.tender_value if tender and tender.tender_value else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Publishing Date</label>
+                            <input type="date" class="form-control" name="publishing_date"
+                                   value="{{ tender.publishing_date.strftime('%Y-%m-%d') if tender and tender.publishing_date else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Closing Date</label>
+                            <input type="date" class="form-control" name="closing_date"
+                                   value="{{ tender.closing_date.strftime('%Y-%m-%d') if tender and tender.closing_date else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Source</label>
+                            <input type="text" class="form-control" name="source"
+                                   value="{{ tender.source if tender else '' }}" placeholder="e.g., CPPP, GeM">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Document URL</label>
+                            <input type="url" class="form-control" name="document_url"
+                                   value="{{ tender.document_url if tender else '' }}" placeholder="https://...">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Keywords</label>
+                            <input type="text" class="form-control" name="keywords"
+                                   value="{{ tender.keywords if tender else '' }}" placeholder="comma, separated, keywords">
+                        </div>
+                    </div>
+                    <div class="mt-4 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check-lg me-1"></i>{{ action }} Tender
+                        </button>
+                        <a href="{{ url_for('tenders') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

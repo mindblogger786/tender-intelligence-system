@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Bookmarks{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-bookmark-star-fill me-2 text-warning"></i>My Bookmarked Tenders</h4>
+    <span class="badge bg-secondary py-2 px-3">{{ tenders.total }} Saved Tender{{ 's' if tenders.total != 1 }}</span>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        {% if tenders.items %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Ref No.</th>
+                        <th>Title</th>
+                        <th>Department</th>
+                        <th>Category</th>
+                        <th>Closing Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in tenders.items %}
+                    <tr>
+                        <td><code>{{ t.reference_number }}</code></td>
+                        <td>
+                            <a href="{{ url_for('tender_detail', tender_id=t.id) }}" class="text-decoration-none fw-semibold">
+                                {{ t.title[:50] }}{% if t.title|length > 50 %}...{% endif %}
+                            </a>
+                        </td>
+                        <td>{{ t.department }}</td>
+                        <td>{{ t.category }}</td>
+                        <td>{{ t.closing_date.strftime('%d-%b-%Y') if t.closing_date else '-' }}</td>
+                        <td>
+                            {% if t.status == 'New' %}<span class="badge bg-primary">{{ t.status }}</span>
+                            {% elif t.status == 'Under Review' %}<span class="badge bg-warning text-dark">{{ t.status }}</span>
+                            {% elif t.status == 'Shortlisted' %}<span class="badge bg-info">{{ t.status }}</span>
+                            {% elif t.status == 'Applied' %}<span class="badge bg-success">{{ t.status }}</span>
+                            {% elif t.status == 'Closed' %}<span class="badge bg-danger">{{ t.status }}</span>
+                            {% elif t.status == 'Rejected' %}<span class="badge bg-secondary">{{ t.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{{ url_for('tender_detail', tender_id=t.id) }}" class="btn btn-sm btn-outline-primary" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('toggle_bookmark', tender_id=t.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Remove Bookmark">
+                                        <i class="bi bi-bookmark-dash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if tenders.pages > 1 %}
+        <nav class="p-3">
+            <ul class="pagination justify-content-center mb-0">
+                {% if tenders.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('bookmarks', page=tenders.prev_num) }}">Previous</a>
+                </li>
+                {% endif %}
+                {% for p in tenders.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                    {% if p %}
+                    <li class="page-item {{ 'active' if p == tenders.page }}">
+                        <a class="page-link" href="{{ url_for('bookmarks', page=p) }}">{{ p }}</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                {% if tenders.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('bookmarks', page=tenders.next_num) }}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-bookmark text-muted" style="font-size: 3rem;"></i>
+            <p class="text-muted mt-2">You haven't bookmarked any tenders yet.</p>
+            <a href="{{ url_for('tenders') }}" class="btn btn-outline-primary btn-sm">Browse Tenders</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

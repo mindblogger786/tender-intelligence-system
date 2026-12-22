@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Server Error (500){% endblock %}
+
+{% block content %}
+<div class="row justify-content-center text-center my-5 py-5">
+    <div class="col-md-6">
+        <div class="card shadow-sm p-4 border-danger">
+            <div class="card-body">
+                <i class="bi bi-bug text-danger" style="font-size: 4rem;"></i>
+                <h2 class="fw-bold mt-3">500 - Internal Server Error</h2>
+                <p class="text-muted">The server encountered an unexpected error while processing your request.</p>
+                <div class="mt-4">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-danger px-4">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Return to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
